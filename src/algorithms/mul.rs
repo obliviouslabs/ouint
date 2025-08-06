@@ -1,5 +1,7 @@
 #![allow(clippy::module_name_repetitions)]
 
+use rostl_primitives::traits::Cmov;
+
 use crate::algorithms::{borrowing_sub, DoubleWord};
 
 /// ⚠️ Computes `result += a * b` and checks for overflow.
@@ -14,7 +16,7 @@ use crate::algorithms::{borrowing_sub, DoubleWord};
 /// # Examples
 ///
 /// ```
-/// # use ruint::algorithms::addmul;
+/// # use rouint::algorithms::addmul;
 /// let mut result = [0];
 /// let overflow = addmul(&mut result, &[3], &[4]);
 /// assert_eq!(overflow, false);
@@ -72,6 +74,52 @@ pub fn addmul(mut lhs: &mut [u64], mut a: &[u64], mut b: &[u64]) -> bool {
     overflow
 }
 
+/// ⚠️ Computes `result += a * b` and checks for overflow.
+#[doc = crate::algorithms::unstable_warning!()]
+/// Arrays are in little-endian order. All arrays can be arbitrary sized.
+///
+/// # Algorithm
+///
+/// Uses the schoolbook multiplication algorithm.
+///
+/// # Examples
+///
+/// ```
+/// # use rouint::algorithms::addmul_oblivious;
+/// let mut result = [0];
+/// let overflow = addmul_oblivious(&mut result, &[3], &[4]);
+/// assert_eq!(overflow, false);
+/// assert_eq!(result, [12]);
+/// ```
+#[inline(always)]
+pub fn addmul_oblivious(mut lhs: &mut [u64], a: &[u64], b: &[u64]) -> bool {
+    let (a, b) = if b.len() > a.len() { (b, a) } else { (a, b) };
+
+    let no = lhs.len();
+    let na = a.len();
+    let nb = b.len();
+    assume!(na <= nb);
+
+    let mut overflow = false;
+
+    for j in 0..nb {
+        let mut carry = 0;
+        for i in 0..na {
+            if (i+j) >= no {
+                overflow.cmov(&true, ((a[j] != 0) & (b[i] != 0)) | (carry != 0));
+            } else {
+                (lhs[j + i], carry) = u128::muladd2(a[i], b[j], carry, lhs[j + i]).split();
+            }
+        }
+        if (j + na) < no {
+            carry = add_nx1(&mut lhs[j+na..], carry);
+        }
+        overflow.cmov(&true, carry != 0);
+    }
+
+    overflow
+}
+
 const ADDMUL_N_SMALL_LIMIT: usize = 8;
 
 /// ⚠️ Computes wrapping `result += a * b`, with a fast-path for when all inputs
@@ -85,6 +133,21 @@ pub fn addmul_n(lhs: &mut [u64], a: &[u64], b: &[u64]) {
         addmul_n_small(lhs, a, b);
     } else {
         let _ = addmul(lhs, a, b);
+    }
+}
+
+/// ⚠️ Computes wrapping `result += a * b`, with a fast-path for when all inputs
+/// are the same length and small enough.
+/// 
+#[doc = crate::algorithms::unstable_warning!()]
+/// See [`addmul`] for more details.
+#[inline(always)]
+pub fn addmul_n_oblivious(lhs: &mut [u64], a: &[u64], b: &[u64]) {
+    let n = lhs.len();
+    if n <= ADDMUL_N_SMALL_LIMIT && a.len() == n && b.len() == n {
+        addmul_n_small(lhs, a, b);
+    } else {
+        let _ = addmul_oblivious(lhs, a, b);
     }
 }
 
@@ -115,6 +178,16 @@ pub fn add_nx1(lhs: &mut [u64], mut a: u64) -> u64 {
         if a == 0 {
             return 0;
         }
+    }
+    a
+}
+
+/// ⚠️ Computes `lhs += a` and returns the carry.
+#[doc = crate::algorithms::unstable_warning!()]
+#[inline(always)]
+pub fn add_nx1_oblivious(lhs: &mut [u64], mut a: u64) -> u64 {
+    for lhs in lhs {
+        (*lhs, a) = u128::add(*lhs, a).split();
     }
     a
 }

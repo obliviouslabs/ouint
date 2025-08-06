@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use ruint::algorithms::LehmerMatrix as Matrix;
+use rouint::algorithms::LehmerMatrix as Matrix;
 
 pub fn group(criterion: &mut Criterion) {
     bench_from_u64(criterion);

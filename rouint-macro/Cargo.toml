@@ -1,5 +1,5 @@
 [package]
-name = "ruint-macro"
+name = "rouint-macro"
 description = "The `uint!` macro for `Uint` and `Bits` literals"
 version = "1.2.1"
 keywords = ["uint", "macro"]
@@ -20,4 +20,4 @@ proc-macro = true
 tag = false
 
 [dev-dependencies]
-ruint = { path = ".." }
+rouint = { path = ".." }

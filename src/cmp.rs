@@ -1,5 +1,17 @@
+//! Implements Cmp instructinos. All operators in this file are oblivious
 use crate::Uint;
 use core::cmp::Ordering;
+
+impl<const BITS: usize, const LIMBS: usize> PartialEq for Uint<BITS, LIMBS> {
+    fn eq(&self, other: &Self) -> bool {
+        let mut ret = true;
+        for i in 0..LIMBS {
+            ret &= self.limbs[i] == other.limbs[i];
+        }
+        ret
+    }
+}
+impl<const BITS: usize, const LIMBS: usize> Eq for Uint<BITS, LIMBS> {}
 
 impl<const BITS: usize, const LIMBS: usize> PartialOrd for Uint<BITS, LIMBS> {
     #[inline]
@@ -11,7 +23,7 @@ impl<const BITS: usize, const LIMBS: usize> PartialOrd for Uint<BITS, LIMBS> {
 impl<const BITS: usize, const LIMBS: usize> Ord for Uint<BITS, LIMBS> {
     #[inline]
     fn cmp(&self, rhs: &Self) -> Ordering {
-        crate::algorithms::cmp(self.as_limbs(), rhs.as_limbs())
+        crate::algorithms::oblivious_cmp(self.as_limbs(), rhs.as_limbs())
     }
 }
 

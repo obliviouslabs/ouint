@@ -10,7 +10,11 @@ use core::{
 impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// Computes the absolute difference between `self` and `other`.
     ///
-    /// Returns $\left\vert \mathtt{self} - \mathtt{other} \right\vert$.
+    /// # Returns 
+    /// * $\left\vert \mathtt{self} - \mathtt{other} \right\vert$.
+    ///
+    /// # Oblivious
+    /// * Leaks `self` < `other`
     #[inline(always)]
     #[must_use]
     pub fn abs_diff(self, other: Self) -> Self {
@@ -22,6 +26,8 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `self + rhs`, returning [`None`] if overflow occurred.
+    /// # Oblivious
+    /// * Leaks if an overflow occured or not
     #[inline(always)]
     #[must_use]
     pub const fn checked_add(self, rhs: Self) -> Option<Self> {
@@ -32,6 +38,8 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `-self`, returning [`None`] unless `self == 0`.
+    /// # Oblivious
+    /// * Leaks if an overflow occured or not
     #[inline(always)]
     #[must_use]
     pub const fn checked_neg(self) -> Option<Self> {
@@ -42,6 +50,8 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `self - rhs`, returning [`None`] if overflow occurred.
+    /// # Oblivious
+    /// * Leaks if an overflow occured or not
     #[inline(always)]
     #[must_use]
     pub const fn checked_sub(self, rhs: Self) -> Option<Self> {
@@ -56,6 +66,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// Returns a tuple of the addition along with a boolean indicating whether
     /// an arithmetic overflow would occur. If an overflow would have occurred
     /// then the wrapped value is returned.
+    /// # Oblivious
     #[inline]
     #[must_use]
     pub const fn overflowing_add(mut self, rhs: Self) -> (Self, bool) {
@@ -78,6 +89,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// represents the negation of this unsigned value. Note that for positive
     /// unsigned values overflow always occurs, but negating 0 does not
     /// overflow.
+    /// # Oblivious
     #[inline(always)]
     #[must_use]
     pub const fn overflowing_neg(self) -> (Self, bool) {
@@ -89,6 +101,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// Returns a tuple of the subtraction along with a boolean indicating
     /// whether an arithmetic overflow would occur. If an overflow would have
     /// occurred then the wrapped value is returned.
+    /// # Oblivious
     #[inline]
     #[must_use]
     pub const fn overflowing_sub(mut self, rhs: Self) -> (Self, bool) {
@@ -107,6 +120,8 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
 
     /// Computes `self + rhs`, saturating at the numeric bounds instead of
     /// overflowing.
+    /// # Oblivious
+    /// * Leaks if an overflow occured or not
     #[inline(always)]
     #[must_use]
     pub const fn saturating_add(self, rhs: Self) -> Self {
@@ -118,6 +133,8 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
 
     /// Computes `self - rhs`, saturating at the numeric bounds instead of
     /// overflowing
+    /// # Oblivious
+    /// * Leaks if an overflow occured or not
     #[inline(always)]
     #[must_use]
     pub const fn saturating_sub(self, rhs: Self) -> Self {
@@ -128,6 +145,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `self + rhs`, wrapping around at the boundary of the type.
+    /// # Oblivious
     #[inline(always)]
     #[must_use]
     pub const fn wrapping_add(self, rhs: Self) -> Self {
@@ -135,6 +153,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `-self`, wrapping around at the boundary of the type.
+    /// # Oblivious
     #[inline(always)]
     #[must_use]
     pub const fn wrapping_neg(self) -> Self {
@@ -142,6 +161,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `self - rhs`, wrapping around at the boundary of the type.
+    /// # Oblivious
     #[inline(always)]
     #[must_use]
     pub const fn wrapping_sub(self, rhs: Self) -> Self {
@@ -149,6 +169,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 }
 
+/// # Oblivious
 impl<const BITS: usize, const LIMBS: usize> Neg for Uint<BITS, LIMBS> {
     type Output = Self;
 
@@ -158,6 +179,7 @@ impl<const BITS: usize, const LIMBS: usize> Neg for Uint<BITS, LIMBS> {
     }
 }
 
+/// # Oblivious
 impl<const BITS: usize, const LIMBS: usize> Neg for &Uint<BITS, LIMBS> {
     type Output = Uint<BITS, LIMBS>;
 
@@ -167,6 +189,7 @@ impl<const BITS: usize, const LIMBS: usize> Neg for &Uint<BITS, LIMBS> {
     }
 }
 
+/// # Oblivious
 impl<const BITS: usize, const LIMBS: usize> Sum<Self> for Uint<BITS, LIMBS> {
     #[inline]
     fn sum<I>(iter: I) -> Self
@@ -177,6 +200,7 @@ impl<const BITS: usize, const LIMBS: usize> Sum<Self> for Uint<BITS, LIMBS> {
     }
 }
 
+/// # Oblivious
 impl<'a, const BITS: usize, const LIMBS: usize> Sum<&'a Self> for Uint<BITS, LIMBS> {
     #[inline]
     fn sum<I>(iter: I) -> Self
@@ -187,7 +211,9 @@ impl<'a, const BITS: usize, const LIMBS: usize> Sum<&'a Self> for Uint<BITS, LIM
     }
 }
 
+// # Oblivious
 impl_bin_op!(Add, add, AddAssign, add_assign, wrapping_add);
+// # Oblivious
 impl_bin_op!(Sub, sub, SubAssign, sub_assign, wrapping_sub);
 
 #[cfg(test)]

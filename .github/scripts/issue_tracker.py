@@ -40,6 +40,7 @@ labels = {
 
 # GitHub users for emails
 users = {
+    '<afonso.tfaria21@gmail.com': 'xtrm0',
     '<remco@wicked.ventures>': 'recmo',
     '<james@prestwi.ch>': 'prestwich',
 }

@@ -1,5 +1,5 @@
-use ruint::aliases::{B256, U256};
-use ruint_macro::uint;
+use rouint::aliases::{B256, U256};
+use rouint_macro::uint;
 
 #[test]
 fn test_non_literal() {

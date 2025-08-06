@@ -10,7 +10,7 @@ pub use proptest::{
     strategy::{Strategy, ValueTree},
     test_runner::TestRunner,
 };
-pub use ruint::{const_for, nlimbs, uint, Bits, Uint, UintTryFrom, UintTryTo};
+pub use rouint::{const_for, nlimbs, uint, Bits, Uint, UintTryFrom, UintTryTo};
 pub use std::hint::black_box;
 
 pub fn bench_unop<const BITS: usize, const LIMBS: usize, U>(

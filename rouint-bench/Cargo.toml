@@ -1,6 +1,6 @@
 [package]
-name = "ruint-bench"
-description = "ruint benchmarks"
+name = "rouint-bench"
+description = "rouint benchmarks"
 version = "0.0.0"
 publish = false
 
@@ -18,7 +18,7 @@ doc = false
 harness = false
 
 [dev-dependencies]
-ruint = { path = "..", features = ["std", "proptest"] }
+rouint = { path = "..", features = ["std", "proptest"] }
 
 arrayvec = "0.7"
 criterion = { version = "3", package = "codspeed-criterion-compat" }

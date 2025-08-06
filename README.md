@@ -1,18 +1,36 @@
-# Rust `uint` crate using const-generics
+# Rust `uint` crate using const-generics with constant-trace operations.
 
-[![crates.io](https://buildstats.info/crate/ruint)](https://crates.io/crates/ruint)
-[![docs.rs](https://img.shields.io/docsrs/ruint)](https://docs.rs/ruint)
-[![MIT License](https://img.shields.io/github/license/recmo/uint)](https://github.com/recmo/uint/blob/main/LICENSE)
-[![dependency status](https://deps.rs/repo/github/recmo/uint/status.svg)](https://deps.rs/repo/github/recmo/uint)
-[![codecov](https://codecov.io/gh/recmo/uint/branch/main/graph/badge.svg?token=WBPZ9U4TTO)](https://codecov.io/gh/recmo/uint)
-[![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/recmo/uint)
-[![CI](https://github.com/recmo/uint/actions/workflows/ci.yml/badge.svg)](https://github.com/recmo/uint/actions/workflows/ci.yml)
+[![crates.io](https://buildstats.info/crate/rouint)](https://crates.io/crates/rouint)
+[![docs.rs](https://img.shields.io/docsrs/rouint)](https://docs.rs/rouint)
+[![MIT License](https://img.shields.io/github/license/obliviouslabs/rouint)](https://github.com/obliviouslabs/rouint/blob/main/LICENSE)
+[![dependency status](https://deps.rs/repo/github/obliviouslabs/rouint/status.svg)](https://deps.rs/repo/github/obliviouslabs/rouint)
+<!-- [![codecov](https://codecov.io/gh/obliviouslabs/rouint/branch/main/graph/badge.svg?token=WBPZ9U4TTO)](https://codecov.io/gh/obliviouslabs/rouint) -->
+<!-- [![CodSpeed Badge](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://codspeed.io/obliviouslabs/rouint) -->
+[![CI](https://github.com/obliviouslabs/ouint/actions/workflows/ci.yml/badge.svg)](https://github.com/obliviouslabs/ouint/actions/workflows/ci.yml)
+
+
+This crate is a tracking fork of `rouint`, rewriting most operations such that they don't leak information about the operands based on the CPU instruction trace nor memory access trace. 
+
+Every function that has the tag `#Oblivious` in the documentation has the exact trace leakage guarantees explicitly written there. Functions without it are a work in progress.
 
 Implements [`Uint<BITS, LIMBS>`], the ring of numbers modulo $2^{\mathsf{BITS}}$. It requires two
 generic arguments: the number of bits and the number of 64-bit 'limbs' required to store those bits.
+`BITS` and `LIMBS` is always assumed as public.
+
+# State
+Currently the following modules have been edited:
+
+- `add.rs` - Basic operations are oblivious. Checked overflow functions leak if an overflow occurred. `abs_diff` is non oblivious.
+
+- `cmp.rs` - Every comparisson instruction is oblivious.
+
+- `mul.rs` - Basic operations are oblivious. Checked overflow functions leak if an overflow occurred. `inv_ring` is non oblivious.
+
+
+# Ruint README:
 
 ```rust
-# use ruint::Uint;
+# use rouint::Uint;
 let answer: Uint<256, 4> = Uint::from(42);
 ```
 
@@ -27,15 +45,15 @@ A more convenient method on stable is to use the [`uint!`] macro, which construc
 [`Uint`] for you.
 
 ```rust
-# use ruint::{Uint, uint};
+# use rouint::{Uint, uint};
 let answer = uint!(42_U256);
 ```
 
 You can also use one of the pre-computed type [`aliases`]:
 
 ```rust
-# use ruint::Uint;
-use ruint::aliases::*;
+# use rouint::Uint;
+use rouint::aliases::*;
 
 let answer: U256 = Uint::from(42);
 ```
@@ -43,7 +61,7 @@ let answer: U256 = Uint::from(42);
 You can of course also create your own type alias if you need a funny size:
 
 ```rust
-# use ruint::Uint;
+# use rouint::Uint;
 type U1337 = Uint<1337, 21>;
 
 let answer: U1337 = Uint::from(42);
@@ -59,7 +77,7 @@ without `generic_const_exprs` support (Rust issue [#76560][r76560]).
 
 ```rust
 # #[cfg(feature = "generic_const_exprs")] {
-use ruint::nightly::Uint;
+use rouint::nightly::Uint;
 
 let answer: Uint<256> = Uint::<256>::from(42);
 # }
@@ -74,7 +92,7 @@ these nightly features are stabilized.
 ## Examples
 
 ```rust
-use ruint::Uint;
+use rouint::Uint;
 
 let a: Uint<256, 4> = Uint::from(0xf00f_u64);
 let b: Uint<256, 4> = Uint::from(42_u64);
@@ -90,7 +108,7 @@ supported using their prefixes `0x`, `0b` and `0o`. Literals can have
 underscores `_` added for readability.
 
 ```rust
-# use ruint::uint;
+# use rouint::uint;
 let cow = uint!(0xc85ef7d79691fe79573b1a7064c19c1a9819ebdbd1faaab1a8ec92344438aaf4_U256);
 ```
 
@@ -98,7 +116,7 @@ In fact, this macro recurses down the parse tree, so you can apply it to entire
 source files:
 
 ```rust
-# use ruint::uint;
+# use rouint::uint;
 uint!{
 
 let a = 42_U256;
@@ -159,7 +177,7 @@ named feature flag.
 * [`der`](https://docs.rs/der): Implements [`Encode`](https://docs.rs/der/latest/der/trait.Encode.html)/[`Decode`](https://docs.rs/der/latest/der/trait.Decode.html) and [`TryFrom`]/[`From`] casting for [`Any`](https://docs.rs/der/latest/der/asn1/struct.Any.html), [`AnyRef`](https://docs.rs/der/latest/der/asn1/struct.AnyRef.html), [`Int`](https://docs.rs/der/latest/der/asn1/struct.Int.html), [`IntRef`](https://docs.rs/der/latest/der/asn1/struct.IntRef.html), [`Uint`](https://docs.rs/der/latest/der/asn1/struct.Uint.html), [`UintRef`](https://docs.rs/der/latest/der/asn1/struct.UintRef.html).
 * [`diesel`](https://docs.rs/diesel): Implements the [`ToSql`](https://docs.rs/diesel/latest/diesel/serialize/trait.ToSql.html) and [`FromSql`](https://docs.rs/diesel/latest/diesel/deserialize/trait.FromSql.html) traits for storing `Uint` values as byte arrays in databases supported by Diesel.
 * [`rkyv`](https://docs.rs/rkyv/): Implements the [`Archive`](https://docs.rs/rkyv/latest/rkyv/trait.Archive.html), [`Serialize`](https://docs.rs/rkyv/latest/rkyv/trait.Serialize.html), [`Deserialize`](https://docs.rs/rkyv/latest/rkyv/trait.Deserialize.html) and [`Portable`](https://docs.rs/rkyv/latest/rkyv/trait.Portable.html) traits for `Uint` and `Bits`.
-  Implements [`ArchivedUint`](https://docs.rs/ruint/latest/ruint/support/rkyv/struct.ArchivedUint.html) and [`ArchivedBits`](https://docs.rs/ruint/latest/ruint/support/rkyv/struct.ArchivedBits.html) types that can be used to access `Uint` and `Bits` values from an archive without needing to allocate new memory.
+  Implements [`ArchivedUint`](https://docs.rs/rouint/latest/rouint/support/rkyv/struct.ArchivedUint.html) and [`ArchivedBits`](https://docs.rs/rouint/latest/rouint/support/rkyv/struct.ArchivedBits.html) types that can be used to access `Uint` and `Bits` values from an archive without needing to allocate new memory.
   This allows for zero-copy deserialization of `Uint` and `Bits` values.
 
 ## Building and testing
@@ -203,9 +221,9 @@ RUSTDOCFLAGS="-Z unstable-options --show-coverage"  cargo doc --workspace --all-
 
 ---
 
-[![lines of code](https://img.shields.io/tokei/lines/github/recmo/uint)](https://github.com/recmo/uint)
-[![GitHub contributors](https://img.shields.io/github/contributors/recmo/uint)](https://github.com/recmo/uint/graphs/contributors)
-[![GitHub issues](https://img.shields.io/github/issues/recmo/uint)](https://github.com/recmo/uint/issues)
-[![GitHub pull requests](https://img.shields.io/github/issues-pr/recmo/uint?label=PRs)](https://github.com/recmo/uint/pulls)
-[![GitHub Repo stars](https://img.shields.io/github/stars/recmo/uint)](https://star-history.com/#recmo/uint&Date)
-[![crates.io](https://img.shields.io/crates/d/ruint)](https://crates.io/crates/ruint)
+[![lines of code](https://img.shields.io/tokei/lines/github/obliviouslabs/rouint)](https://github.com/obliviouslabs/rouint)
+[![GitHub contributors](https://img.shields.io/github/contributors/obliviouslabs/rouint)](https://github.com/obliviouslabs/rouint/graphs/contributors)
+[![GitHub issues](https://img.shields.io/github/issues/obliviouslabs/rouint)](https://github.com/obliviouslabs/rouint/issues)
+[![GitHub pull requests](https://img.shields.io/github/issues-pr/obliviouslabs/rouint?label=PRs)](https://github.com/obliviouslabs/rouint/pulls)
+[![GitHub Repo stars](https://img.shields.io/github/stars/obliviouslabs/rouint)](https://star-history.com/#obliviouslabs/rouint&Date)
+[![crates.io](https://img.shields.io/crates/d/rouint)](https://crates.io/crates/rouint)

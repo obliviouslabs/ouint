@@ -1,5 +1,5 @@
 [package]
-name = "ruint"
+name = "rouint"
 description = "Unsigned integer type with const-generic bit length"
 version = "1.15.0"
 keywords = ["uint"]
@@ -24,19 +24,19 @@ rustdoc-args = [
 ]
 
 [workspace]
-members = [".", "ruint-macro", "ruint-bench"]
+members = [".", "rouint-macro", "rouint-bench"]
 resolver = "2"
 
 [workspace.package]
 edition = "2021"
 rust-version = "1.65"
-authors = ["Remco Bloemen <remco@wicked.ventures>"]
+authors = ["xtrm0 <afonso.tfaria21@gmail.com>", "Remco Bloemen <remco@wicked.ventures>"]
 license = "MIT"
-homepage = "https://github.com/recmo/uint"
-repository = "https://github.com/recmo/uint"
+homepage = "https://github.com/obliviouslabs/rouint"
+repository = "https://github.com/obliviouslabs/rouint"
 
 [dependencies]
-ruint-macro = { version = "1.2.1", path = "ruint-macro" }
+rouint-macro = { version = "1.2.1", path = "rouint-macro" }
 
 thiserror = { version = "2.0", optional = true }
 
@@ -93,8 +93,10 @@ sqlx-core = { version = "0.8.2", optional = true }
 # borsh
 borsh = { version = "1.5", optional = true, default-features = false }
 
+rostl-primitives = "0.1.0-alpha3"
+
 [dev-dependencies]
-ruint = { path = ".", features = ["arbitrary", "proptest"] }
+rouint = { path = ".", features = ["arbitrary", "proptest"] }
 
 ark-bn254-03 = { version = "0.3.0", package = "ark-bn254" }
 ark-bn254-04 = { version = "0.4.0", package = "ark-bn254" }
@@ -124,6 +126,7 @@ std = [
     "ark-ff-03?/std",
     "ark-ff-04?/std",
     "bytes?/std",
+    "bytemuck",
     "fastrlp-03?/std",
     "fastrlp-04?/std",
     "num-bigint?/std",
@@ -213,4 +216,4 @@ bench = false
 name = "bench"
 harness = false
 path = "benches/bench.rs"
-# required-features = ["run_with_-p_ruint-bench"]
+# required-features = ["run_with_-p_rouint-bench"]

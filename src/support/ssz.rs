@@ -45,7 +45,7 @@ impl<const BITS: usize, const LIMBS: usize> Decode for Uint<BITS, LIMBS> {
 #[cfg(test)]
 mod tests {
     use proptest::proptest;
-    use ruint::{const_for, nlimbs, Uint};
+    use rouint::{const_for, nlimbs, Uint};
     use ssz::DecodeError;
 
     #[test]

@@ -12,9 +12,9 @@ pub fn uint(stream: TokenStream) -> TokenStream {
 }
 
 /// Same as [`uint`], but with the first token always being a
-/// [group](proc_macro::Group) containing the `ruint` crate path.
+/// [group](proc_macro::Group) containing the `rouint` crate path.
 ///
-/// This allows the macro to be used in a crates that don't on `ruint` through a
+/// This allows the macro to be used in a crates that don't on `rouint` through a
 /// wrapper `macro_rules!` that passes `$crate` as the path.
 ///
 /// This is an implementation detail and should not be used directly.
@@ -25,7 +25,7 @@ pub fn uint_with_path(stream: TokenStream) -> TokenStream {
     let Some(TokenTree::Group(group)) = stream_iter.next() else {
         return error(
             Span::call_site(),
-            "Expected a group containing the `ruint` crate path",
+            "Expected a group containing the `rouint` crate path",
         )
         .into();
     };
@@ -176,16 +176,16 @@ fn parse_suffix(source: &str) -> Option<(LiteralBaseType, usize, &str)> {
 }
 
 struct Transformer {
-    /// The `ruint` crate path.
+    /// The `rouint` crate path.
     /// Note that this stream's span must be used in order for the `$crate` to
     /// work.
-    ruint_crate: TokenStream,
+    rouint_crate: TokenStream,
 }
 
 impl Transformer {
-    fn new(ruint_crate: Option<TokenStream>) -> Self {
+    fn new(rouint_crate: Option<TokenStream>) -> Self {
         Self {
-            ruint_crate: ruint_crate.unwrap_or_else(|| "::ruint".parse().unwrap()),
+            rouint_crate: rouint_crate.unwrap_or_else(|| "::rouint".parse().unwrap()),
         }
     }
 
@@ -199,7 +199,7 @@ impl Transformer {
         let limbs = (bits + 63) / 64;
         let source = format!("::{base_type}::<{bits}, {limbs}>::from_limbs([{limbs_str}])");
 
-        let mut tokens = self.ruint_crate.clone();
+        let mut tokens = self.rouint_crate.clone();
         tokens.extend(source.parse::<TokenStream>().unwrap());
         tokens
     }

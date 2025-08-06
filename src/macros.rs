@@ -1,10 +1,10 @@
-/// Wrapper for [`ruint_macro::uint!`]. See its documentation for details.
+/// Wrapper for [`rouint_macro::uint!`]. See its documentation for details.
 #[macro_export]
 #[cfg(not(doc))] // Show the actual macro in docs.
 #[doc(hidden)]
 macro_rules! uint {
     ($($t:tt)*) => {
-        $crate::__private::ruint_macro::uint_with_path! { [$crate] $($t)* }
+        $crate::__private::rouint_macro::uint_with_path! { [$crate] $($t)* }
     }
 }
 
@@ -147,7 +147,7 @@ macro_rules! as_primitives {
 #[cfg(test)]
 mod tests {
     // https://github.com/recmo/uint/issues/359
-    ruint_macro::uint_with_path! {
+    rouint_macro::uint_with_path! {
         [crate]
         const _A: [crate::aliases::U256; 2] = [
             0x00006f85d6f68a85ec10345351a23a3aaf07f38af8c952a7bceca70bd2af7ad5_U256,
@@ -165,14 +165,14 @@ mod tests {
     #[test]
     fn test_uint_macro_with_paths() {
         extern crate self as aaa;
-        use crate as ruint;
-        use crate as __ruint;
+        use crate as rouint;
+        use crate as __rouint;
         let value = crate::aliases::U256::from(0x10);
         assert_eq!(value, uint!(0x10U256));
-        assert_eq!(value, ruint_macro::uint_with_path!([crate] 0x10U256));
-        assert_eq!(value, ruint_macro::uint_with_path!([aaa] 0x10U256));
-        assert_eq!(value, ruint_macro::uint_with_path!([aaa] 0x10U256));
-        assert_eq!(value, ruint_macro::uint_with_path!([ruint] 0x10U256));
-        assert_eq!(value, ruint_macro::uint_with_path!([__ruint] 0x10U256));
+        assert_eq!(value, rouint_macro::uint_with_path!([crate] 0x10U256));
+        assert_eq!(value, rouint_macro::uint_with_path!([aaa] 0x10U256));
+        assert_eq!(value, rouint_macro::uint_with_path!([aaa] 0x10U256));
+        assert_eq!(value, rouint_macro::uint_with_path!([rouint] 0x10U256));
+        assert_eq!(value, rouint_macro::uint_with_path!([__rouint] 0x10U256));
     }
 }

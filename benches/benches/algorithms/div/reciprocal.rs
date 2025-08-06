@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use ruint::algorithms::div::*;
+use rouint::algorithms::div::*;
 
 pub fn group(criterion: &mut Criterion) {
     bench_reciprocal_ref(criterion);

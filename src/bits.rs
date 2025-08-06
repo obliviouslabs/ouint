@@ -43,7 +43,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// # Examples
     ///
     /// ```
-    /// # use ruint::uint;
+    /// # use rouint::uint;
     /// let x = uint!(0x1234567890_U64);
     /// let bytes = [
     ///     x.byte(0), // 0x90
@@ -61,7 +61,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// Panics if out of range.
     ///
     /// ```should_panic
-    /// # use ruint::uint;
+    /// # use rouint::uint;
     /// let x = uint!(0x1234567890_U64);
     /// let _ = x.byte(8);
     /// ```
@@ -87,7 +87,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// # Examples
     ///
     /// ```
-    /// # use ruint::uint;
+    /// # use rouint::uint;
     /// let x = uint!(0x1234567890_U64);
     /// assert_eq!(x.checked_byte(0), Some(0x90));
     /// assert_eq!(x.checked_byte(7), Some(0x00));

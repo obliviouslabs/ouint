@@ -71,7 +71,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// # Examples
     ///
     /// ```
-    /// let n = ruint::aliases::U64::from(1234);
+    /// let n = rouint::aliases::U64::from(1234);
     /// assert_eq!(n.to_base_be(10).collect::<Vec<_>>(), [1, 2, 3, 4]);
     /// assert_eq!(n.to_base_be(1000000).collect::<Vec<_>>(), [1234]);
     ///

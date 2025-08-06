@@ -11,7 +11,7 @@ assignees: ''
 List the versions of the service you are using. The easiest way to get
 this information is using the `cargo tree` subcommand:
 
-`cargo tree | grep ruint`
+`cargo tree | grep rouint`
 
 **Platform**
 The output of `uname -a` (UNIX), or version and 32 or 64-bit (Windows).

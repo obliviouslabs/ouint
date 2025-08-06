@@ -1,5 +1,5 @@
 use crate::prelude::*;
-use ruint::algorithms::addmul_n;
+use rouint::algorithms::addmul_n;
 
 pub fn group(criterion: &mut Criterion) {
     bench_addmul_nnn(criterion);

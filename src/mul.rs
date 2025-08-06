@@ -7,6 +7,8 @@ use core::{
 
 impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// Computes `self * rhs`, returning [`None`] if overflow occurred.
+    /// # Oblivious
+    /// * Leaks `overflow`
     #[inline(always)]
     #[must_use]
     pub fn checked_mul(self, rhs: Self) -> Option<Self> {
@@ -22,10 +24,12 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// whether an arithmetic overflow would occur. If an overflow would have
     /// occurred then the wrapped value is returned.
     ///
+    /// # Oblivious
+    /// 
     /// # Examples
     ///
     /// ```
-    /// # use ruint::{Uint, uint};
+    /// # use rouint::{Uint, uint};
     /// # uint!{
     /// assert_eq!(1_U1.overflowing_mul(1_U1), (1_U1, false));
     /// assert_eq!(
@@ -38,7 +42,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     #[must_use]
     pub fn overflowing_mul(self, rhs: Self) -> (Self, bool) {
         let mut result = Self::ZERO;
-        let mut overflow = algorithms::addmul(&mut result.limbs, self.as_limbs(), rhs.as_limbs());
+        let mut overflow = algorithms::addmul_oblivious(&mut result.limbs, self.as_limbs(), rhs.as_limbs());
         if Self::SHOULD_MASK {
             overflow |= result.limbs[LIMBS - 1] > Self::MASK;
             result.apply_mask();
@@ -48,6 +52,8 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
 
     /// Computes `self * rhs`, saturating at the numeric bounds instead of
     /// overflowing.
+    /// # Oblivious
+    /// Leaks `overflow``
     #[inline(always)]
     #[must_use]
     pub fn saturating_mul(self, rhs: Self) -> Self {
@@ -58,17 +64,20 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 
     /// Computes `self * rhs`, wrapping around at the boundary of the type.
+    /// # Oblivious
     #[inline(always)]
     #[must_use]
     pub fn wrapping_mul(self, rhs: Self) -> Self {
         let mut result = Self::ZERO;
-        algorithms::addmul_n(&mut result.limbs, self.as_limbs(), rhs.as_limbs());
+        algorithms::addmul_n_oblivious(&mut result.limbs, self.as_limbs(), rhs.as_limbs());
         result.apply_mask();
         result
     }
 
     /// Computes the inverse modulo $2^{\mathtt{BITS}}$ of `self`, returning
     /// [`None`] if the inverse does not exist.
+    /// # Oblivious
+    /// * Leaks parity of `Self`
     #[inline]
     #[must_use]
     pub fn inv_ring(self) -> Option<Self> {
@@ -113,10 +122,12 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     /// This function will runtime panic of the const generic arguments are
     /// incorrect.
     ///
-    /// # Examples
+    /// # Oblivious
+    ///
+    ///  # Examples
     ///
     /// ```
-    /// # use ruint::{Uint, uint};
+    /// # use rouint::{Uint, uint};
     /// # uint!{
     /// assert_eq!(0_U0.widening_mul(0_U0), 0_U0);
     /// assert_eq!(1_U1.widening_mul(1_U1), 1_U2);
@@ -147,6 +158,7 @@ impl<const BITS: usize, const LIMBS: usize> Uint<BITS, LIMBS> {
     }
 }
 
+/// # Oblivious
 impl<const BITS: usize, const LIMBS: usize> Product<Self> for Uint<BITS, LIMBS> {
     #[inline]
     fn product<I>(iter: I) -> Self
@@ -160,6 +172,7 @@ impl<const BITS: usize, const LIMBS: usize> Product<Self> for Uint<BITS, LIMBS> 
     }
 }
 
+/// # Oblivious
 impl<'a, const BITS: usize, const LIMBS: usize> Product<&'a Self> for Uint<BITS, LIMBS> {
     #[inline]
     fn product<I>(iter: I) -> Self
@@ -173,6 +186,7 @@ impl<'a, const BITS: usize, const LIMBS: usize> Product<&'a Self> for Uint<BITS,
     }
 }
 
+/// # Oblivious
 impl_bin_op!(Mul, mul, MulAssign, mul_assign, wrapping_mul);
 
 #[cfg(test)]

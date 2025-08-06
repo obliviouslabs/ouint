@@ -1,5 +1,5 @@
 #![doc = include_str!("../README.md")]
-#![doc(issue_tracker_base_url = "https://github.com/recmo/uint/issues/")]
+#![doc(issue_tracker_base_url = "https://github.com/obliviouslabs/rouint/issues/")]
 #![warn(
     clippy::all,
     clippy::pedantic,
@@ -53,6 +53,7 @@ mod bits;
 mod bytes;
 mod cmp;
 mod const_for;
+mod cmov;
 mod div;
 mod fmt;
 mod from;
@@ -83,7 +84,7 @@ pub use self::{
 // wrapped in ./macros.rs.
 #[cfg(doc)]
 #[doc(inline)]
-pub use ruint_macro::uint;
+pub use rouint_macro::uint;
 
 /// Extra features that are nightly only.
 #[cfg(feature = "generic_const_exprs")]
@@ -168,7 +169,7 @@ impl pu128 {
 ///   requires same-sized arguments and returns a pair of lower and higher bits.
 ///
 /// [std-overflow]: https://doc.rust-lang.org/reference/expressions/operator-expr.html#overflow
-#[derive(Clone, Copy, Eq, PartialEq, Hash)]
+#[derive(Clone, Copy, Hash)]
 #[repr(transparent)]
 pub struct Uint<const BITS: usize, const LIMBS: usize> {
     limbs: [u64; LIMBS],
@@ -389,7 +390,7 @@ pub const fn mask(bits: usize) -> u64 {
 // Not public API.
 #[doc(hidden)]
 pub mod __private {
-    pub use ruint_macro;
+    pub use rouint_macro;
 }
 
 #[cfg(test)]

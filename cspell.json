@@ -34,7 +34,7 @@
         "quickcheck",
         "REDC",
         "rposition",
-        "ruint",
+        "rouint",
         "RUSTDOCFLAGS",
         "serde",
         "sqlx",

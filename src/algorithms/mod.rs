@@ -13,9 +13,10 @@ macro_rules! unstable_warning {
         "\n\n<div class=\"warning\">⚠️ This function is not part of the stable API.</div>\n\n"
     };
 }
+use rostl_primitives::traits::Cmov;
 pub(crate) use unstable_warning;
 
-use core::cmp::Ordering;
+use core::{cmp::Ordering, mem};
 
 mod add;
 pub mod div;
@@ -28,7 +29,7 @@ pub use self::{
     add::{borrowing_sub, borrowing_sub_n, carrying_add, carrying_add_n},
     div::div,
     gcd::{gcd, gcd_extended, inv_mod, LehmerMatrix},
-    mul::{add_nx1, addmul, addmul_n, addmul_nx1, mul_nx1, submul_nx1},
+    mul::{add_nx1, addmul, addmul_n, addmul_nx1, mul_nx1, submul_nx1, add_nx1_oblivious,addmul_oblivious, addmul_n_oblivious},
     mul_redc::{mul_redc, square_redc},
     shift::{shift_left_small, shift_right_small},
 };
@@ -121,6 +122,30 @@ pub fn cmp(a: &[u64], b: &[u64]) -> Ordering {
         // }
     }
     Ordering::Equal
+}
+
+/// ⚠️ Compare two limb slices in reverse order.
+#[doc = crate::algorithms::unstable_warning!()]
+/// Assumes that if the slices are of different length, the longer slice is
+/// always greater than the shorter slice.
+#[inline(always)]
+#[must_use]
+pub fn oblivious_cmp(a: &[u64], b: &[u64]) -> Ordering {
+    match a.len().cmp(&b.len()) {
+        Ordering::Equal => {}
+        non_eq => return non_eq,
+    }
+    debug_assert!(Ordering::Less as i8 == -1);
+    debug_assert!(Ordering::Equal as i8 == 0);
+    debug_assert!(Ordering::Greater as i8 == 1);
+
+    let mut ret: i8 = 0;
+    for i in (0..a.len()).rev() {
+        let still_equal = ret == 0;
+        let diff = i8::from(a[i] > b[i]) - i8::from(a[i] < b[i]);
+        ret.cmov(&diff, still_equal);
+    }
+    unsafe { mem::transmute::<i8, Ordering>(ret) }
 }
 
 #[inline]

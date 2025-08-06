@@ -5,3 +5,4 @@
 # It is recommended to check this file in to source control so that
 # everyone who runs the test benefits from these saved cases.
 cc e3f297917df310683f2bba8ef779e7f687976ad719ef0a0695fbb25bcec52795 # shrinks to value = 0x0000000000000001_U63, degree = 2
+cc a65b7fd830d2ae8a94e71cde375acd0d1b643180f2b465c2d7f0bff765bbe615 # shrinks to value = 4901528234456877281332788534783770624, degree = 57
